@@ -21,47 +21,77 @@ def bubble_sort(arr):
 def get_size_from_filename(filename):
     name = filename.replace(".txt", "")
     parts = name.split("_")
-    return int(parts[-1])
+    return int(parts[-2]) if len(parts) > 2 else int(parts[-1])
 
 
-folder = "datasets"
-results = []
+def run_test(dataset_folder, output_csv, datatype):
 
-max_size_for_bubble = 10000
+    results = []
 
-files = [f for f in os.listdir(folder) if f.endswith(".txt")]
-files.sort(key=get_size_from_filename)
+    max_size_for_bubble = 10000
 
-for file in files:
-    path = os.path.join(folder, file)
+    files = [f for f in os.listdir(dataset_folder) if f.endswith(".txt")]
+    files.sort(key=get_size_from_filename)
 
-    size = get_size_from_filename(file)
+    for file in files:
 
-    if size > max_size_for_bubble:
-        print(f"SKIP {file} -> size prea mare pentru Bubble Sort")
-        continue
+        path = os.path.join(dataset_folder, file)
 
-    print(f"Processing {file} ...")
+        size = get_size_from_filename(file)
 
-    with open(path, "r") as f:
-        data = [int(line.strip()) for line in f]
+        if size > max_size_for_bubble:
+            print(f"SKIP {file} -> size prea mare pentru Bubble Sort")
+            continue
 
-    test_data = data.copy()
+        print(f"Processing {file} ...")
 
-    start = time.perf_counter()
-    bubble_sort(test_data)
-    end = time.perf_counter()
+        with open(path, "r") as f:
 
-    elapsed = end - start
+            if datatype == "int":
+                data = [int(line.strip()) for line in f]
 
-    print(f"DONE {file} -> {elapsed:.5f} sec")
+            elif datatype == "float":
+                data = [float(line.strip()) for line in f]
 
-    results.append([file, len(data), f"{elapsed:.5f}"])
+            elif datatype == "char":
+                data = [line.strip() for line in f]
+
+        test_data = data.copy()
+
+        start = time.perf_counter()
+        bubble_sort(test_data)
+        end = time.perf_counter()
+
+        elapsed = end - start
+
+        print(f"DONE {file} -> {elapsed:.15f} sec")
+
+        results.append([file, len(data), f"{elapsed:.15f}"])
+
+    with open(output_csv, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["file", "size", "time_seconds"])
+        writer.writerows(results)
 
 
-with open("results/bubble_sort_results.csv", "w", newline="") as f:
-    writer = csv.writer(f)
-    writer.writerow(["file", "size", "time_seconds"])
-    writer.writerows(results)
+os.makedirs("bubble_sort_results", exist_ok=True)
 
-print("Results saved to bubble_sort_results.csv")
+run_test(
+    "datasets",
+    "bubble_sort_results/integers_results.csv",
+    "int"
+)
+
+run_test(
+    "datasets_float",
+    "bubble_sort_results/floats_results.csv",
+    "float"
+)
+
+run_test(
+    "datasets_char",
+    "bubble_sort_results/chars_results.csv",
+    "char"
+)
+
+print("All Bubble Sort results saved.")

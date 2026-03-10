@@ -44,8 +44,6 @@ def mixed_generator(n):
         yield random.randint(0, n)
 
 
-import random
-
 def almost_sorted_generator(n):
 
     arr = list(range(n))
@@ -61,27 +59,31 @@ def almost_sorted_generator(n):
     for v in arr:
         yield v
 
+
 def generate_all(size):
 
     print("Generating datasets for size:", size)
 
-    save_stream(f"{OUTPUT_FOLDER}/random_{size}.txt",
-                random_generator(size))
+    # generăm 3 liste pentru fiecare tip
+    for i in range(1, 4):
 
-    save_stream(f"{OUTPUT_FOLDER}/sorted_{size}.txt",
-                sorted_generator(size))
+        save_stream(f"{OUTPUT_FOLDER}/random_{size}_{i}.txt",
+                    random_generator(size))
 
-    save_stream(f"{OUTPUT_FOLDER}/reverse_{size}.txt",
-                reverse_generator(size))
+        save_stream(f"{OUTPUT_FOLDER}/sorted_{size}_{i}.txt",
+                    sorted_generator(size))
 
-    save_stream(f"{OUTPUT_FOLDER}/flat_{size}.txt",
-                flat_generator(size))
+        save_stream(f"{OUTPUT_FOLDER}/reverse_{size}_{i}.txt",
+                    reverse_generator(size))
 
-    save_stream(f"{OUTPUT_FOLDER}/mixed_{size}.txt",
-                mixed_generator(size))
+        save_stream(f"{OUTPUT_FOLDER}/flat_{size}_{i}.txt",
+                    flat_generator(size))
 
-    save_stream(f"{OUTPUT_FOLDER}/almost_sorted_{size}.txt",
-                almost_sorted_generator(size))
+        save_stream(f"{OUTPUT_FOLDER}/mixed_{size}_{i}.txt",
+                    mixed_generator(size))
+
+        save_stream(f"{OUTPUT_FOLDER}/almost_sorted_{size}_{i}.txt",
+                    almost_sorted_generator(size))
 
 
 for size in small_sizes + medium_sizes + large_sizes:
